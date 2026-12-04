@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.account",
+    "apps.currency",
     "apps.balance",
     "apps.core",
 ]
