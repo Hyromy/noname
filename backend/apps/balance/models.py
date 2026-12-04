@@ -3,20 +3,7 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-
-def _money(int_places: int = 8, decimal_places: int = 2, /) -> models.DecimalField:
-    return models.DecimalField(
-        max_digits=int_places + decimal_places,
-        decimal_places=decimal_places,
-    )
-
-
-class Currency(models.Model):
-    keycode = models.CharField(max_length=3, unique=True)
-    symbol = models.CharField(max_length=1)
-
-    def __str__(self):
-        return self.keycode
+from apps.currency.models import money
 
 
 class PaymentMethod(models.Model):
@@ -31,7 +18,7 @@ class _Payment(models.Model):
 
     paid_at = models.DateTimeField(default=timezone.now)
     reference = models.CharField(max_length=20, blank=True, default="")
-    amount = _money()
+    amount = money()
     concept = models.CharField(max_length=40)
 
     class Meta:
@@ -68,7 +55,7 @@ class Ticket(models.Model):
         on_delete=models.PROTECT,
         related_name="tickets",
     )
-    currency = models.ForeignKey(Currency, on_delete=models.PROTECT)
+    currency = models.ForeignKey("currency.Currency", on_delete=models.PROTECT)
 
     created_at = models.DateTimeField(auto_now_add=True)
     due_at = models.DateField(null=True, blank=True)
@@ -114,10 +101,10 @@ class RecurringCharge(models.Model):
         related_name="recurring_charges",
     )
     concept_type = models.ForeignKey(ConceptType, on_delete=models.PROTECT)
-    currency = models.ForeignKey(Currency, on_delete=models.PROTECT)
+    currency = models.ForeignKey("currency.Currency", on_delete=models.PROTECT)
 
     concept = models.CharField(max_length=50)
-    amount = _money()
+    amount = money()
     interval = models.PositiveSmallIntegerField(choices=Interval)
     next_due_at = models.DateField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -157,7 +144,7 @@ class TicketConcept(models.Model):
         related_name="concepts",
     )
 
-    subtotal = _money()
+    subtotal = money()
     concept = models.CharField(max_length=50)
     period_start = models.DateField(null=True, blank=True)
 

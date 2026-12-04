@@ -3,7 +3,6 @@ from django.contrib import admin
 from .models import (
     CollaboratorPayment,
     ConceptType,
-    Currency,
     PaymentMethod,
     RecurringCharge,
     Ticket,
@@ -26,12 +25,6 @@ class _TicketPaymentInline(admin.TabularInline):
 class ConceptTypeAdmin(admin.ModelAdmin):
     list_display = ("name",)
     search_fields = ("name",)
-
-
-@admin.register(Currency)
-class CurrencyAdmin(admin.ModelAdmin):
-    list_display = ("keycode", "symbol")
-    search_fields = ("keycode",)
 
 
 @admin.register(PaymentMethod)
