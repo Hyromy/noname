@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.currency",
     "apps.balance",
     "apps.core",
+    "apps.kanban",
 ]
 
 MIDDLEWARE = [
