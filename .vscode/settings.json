@@ -1,6 +1,8 @@
 {
     "cSpell.words": [
         "dateutil",
-        "relativedelta"
+        "healthcheck",
+        "relativedelta",
+        "staticfiles"
     ]
 }
