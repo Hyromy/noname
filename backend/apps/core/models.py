@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.currency.models import money
@@ -49,7 +50,7 @@ class Project(models.Model):
             models.CheckConstraint(
                 condition=(
                     models.Q(currency__isnull=True, budget__isnull=True)
-                    | models.Q(currency__isnull=False, budget__isnull=False)
+                    | models.Q(currency__isnull=False, budget__gte=0)
                 ),
                 name="project_currency_and_budget_together",
             )
@@ -116,11 +117,29 @@ class CollaboratorWork(models.Model):
             models.CheckConstraint(
                 condition=(
                     models.Q(currency__isnull=True, agreed_payment__isnull=True)
-                    | models.Q(currency__isnull=False, agreed_payment__gt=0)
+                    | models.Q(currency__isnull=False, agreed_payment__gte=0)
                 ),
                 name="collaborator_currency_and_payment_together",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["project", "user", "work_role_type"],
+                name="unique_project_collaborator_role",
+            ),
         ]
+
+    def clean(self):
+        super().clean()
+
+        if (pk := self.pk) and self.payments.exists():
+            original_currency_id = (
+                CollaboratorWork.objects.filter(pk=pk)
+                .values_list("currency_id", flat=True)
+                .first()
+            )
+            if original_currency_id != self.currency_id:
+                raise ValidationError(
+                    {"currency": "Cannot change the currency of a work agreement that already has payments."}
+                )
 
     def __str__(self):
         return (

@@ -54,7 +54,17 @@ class RecurringChargeAdmin(admin.ModelAdmin):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
-    list_display = ("id", "client", "project", "currency", "created_at", "due_at")
+    list_display = (
+        "id",
+        "client",
+        "project",
+        "total",
+        "paid_amount",
+        "pending_balance",
+        "currency",
+        "due_at",
+    )
+    readonly_fields = ("created_at", "total", "paid_amount", "pending_balance")
     list_filter = ("currency", "due_at")
     search_fields = ("id", "client__username")
     list_select_related = ("client", "project", "currency")
