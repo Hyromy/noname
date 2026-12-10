@@ -1,7 +1,10 @@
 {
     "cSpell.words": [
         "dateutil",
+        "Dokploy",
         "healthcheck",
+        "pyproject",
+        "pytest",
         "relativedelta",
         "staticfiles"
     ]
