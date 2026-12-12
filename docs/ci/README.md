@@ -244,6 +244,12 @@ Detalles que no deben cambiarse a la ligera:
   `--timeout 30`, `--max-requests 1000` con jitter. El reciclado de workers acota el consumo de memoria
   en el VPS.
 - **`EXPOSE 4000`** y `HEALTHCHECK` por socket TCP contra `127.0.0.1:4000`.
+- **Migraciones en el arranque**: [`backend/docker-entrypoint.sh`](../../backend/docker-entrypoint.sh)
+  es el `ENTRYPOINT` y ejecuta `python manage.py migrate --noinput` antes de lanzar el `CMD`. Así el
+  esquema se mantiene al día tanto en `docker run` manual como en Dokploy (que solo hace `pull` + `run`
+  de la imagen, sin build ni hooks). `migrate` es idempotente. `RUN_MIGRATIONS=false` lo desactiva
+  (útil para abrir un shell o si se delega a un *pre-deploy command*). Con más de una réplica hay que
+  desactivarlo y migrar en un único punto para evitar carreras.
 - [`backend/.dockerignore`](../../backend/.dockerignore) excluye `.env`, `db.sqlite3`, `staticfiles/`,
   `.venv`, `Dockerfile` y `.dockerignore`. Nunca debe copiarse un `.env` a la imagen.
 
@@ -260,7 +266,10 @@ Dokploy corre en el mismo VPS y despliega **cada proyecto como su propia imagen 
   a que `docker.yml` termine. La mitigación prevista es disparar el webhook de Dokploy al final del job
   `build` (requiere un secret con la URL del webhook). Se hará cuando se defina el CD.
 - [`compose.yaml`](../../compose.yaml) es solo para **pre-producción / pruebas locales**, no para el
-  despliegue real.
+  despliegue real. Levanta `db` (PostgreSQL), `backend` (puerto `4000`) y `frontend` (puerto `3000`).
+  El backend migra solo al arrancar, así que no hay servicio `migrate` aparte. El frontend recibe
+  `VITE_API_URL` como build arg (por defecto `http://localhost:4000`), porque Vite lo hornea en el
+  bundle en tiempo de build.
 
 ## Decisiones de diseño
 

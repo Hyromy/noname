@@ -18,33 +18,38 @@ services:
       POSTGRES_DB: ${DB_NAME:-backend}
       POSTGRES_USER: ${DB_USER:-backend}
       POSTGRES_PASSWORD: ${DB_PASS:-backend}
-    
+
     volumes:
       - postgres_data:/var/lib/postgresql
-    
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  migrate:
-    <<: *backend
-    command: ["python", "manage.py", "migrate", "--noinput"]
-    depends_on:
-      db:
-        condition: service_healthy
-
   backend:
     <<: *backend
     ports:
       - "4000:4000"
-    
+
     depends_on:
       db:
         condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+
+    image: frontend:local
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

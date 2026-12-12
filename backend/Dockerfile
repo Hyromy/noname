@@ -26,9 +26,12 @@ RUN useradd --create-home --uid 1000 appuser
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 COPY --chown=appuser:appuser . .
 
-RUN DEBUG=True python manage.py collectstatic --noinput
+RUN DEBUG=True python manage.py collectstatic --noinput \
+    && chmod +x docker-entrypoint.sh
 
 USER appuser
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 EXPOSE 4000
 
