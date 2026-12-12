@@ -53,7 +53,7 @@ noname/
 
 ### Docker & Compose
 - `compose.yaml` is strictly for **pre-production / local integration testing** (`docker compose up -d --build`). It is **not** the production deployment path.
-- **Each project ships its own `Dockerfile` and is deployed as its own container image** in Dokploy. `backend/Dockerfile` exists today; the frontend `Dockerfile` is still pending because the frontend is still the Vite template. Do not remove this separation or merge both services into a single image.
+- **Each project ships its own `Dockerfile` and is deployed as its own container image** in Dokploy. `backend/Dockerfile` runs Gunicorn; `frontend/Dockerfile` builds the SPA and serves only `dist/` with `serve` on port `3000`. Do not remove this separation or merge both services into a single image.
 - `Dockerfile`s are tailored for **production** and must stay as **lean and minimal as possible**: never install unused packages, dev tools, caches, or copy unnecessary files into production images.
 - Never copy a `.env` file into an image; `backend/.dockerignore` excludes it on purpose.
 

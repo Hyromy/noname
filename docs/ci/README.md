@@ -15,16 +15,16 @@ agentes: si un workflow cambia, este archivo se actualiza en el mismo PR.
 
 ## Estado actual vs. diseño objetivo
 
-Cada proyecto se despliega como **su propia imagen de contenedor** en Dokploy. Hoy solo el backend
-tiene esa pieza implementada; el frontend sigue siendo la plantilla de Vite.
+Cada proyecto se despliega como **su propia imagen de contenedor** en Dokploy. Backend y frontend ya
+tienen su `Dockerfile`; el frontend todavía no se publica desde `docker.yml`.
 
 | Componente | Dockerfile | Imagen | CI | CD |
 | --- | --- | --- | --- | --- |
 | Backend | [`backend/Dockerfile`](../../backend/Dockerfile) | `hyromy/noname-backend` | `tests.yml` + `docker.yml` | Dokploy (CD pendiente) |
-| Frontend | **pendiente** | `hyromy/noname-frontend` (prevista) | `tests.yml` | Dokploy (CD pendiente) |
+| Frontend | [`frontend/Dockerfile`](../../frontend/Dockerfile) | `hyromy/noname-frontend` (prevista) | `tests.yml` | Dokploy (CD pendiente) |
 
-La convención de nombres es `hyromy/noname-<servicio>`. El nombre de la imagen del frontend se
-confirmará al crear su `Dockerfile`.
+La convención de nombres es `hyromy/noname-<servicio>`. El `Dockerfile` del frontend existe, pero
+`docker.yml` todavía solo publica la imagen del backend.
 
 ## Resumen de workflows
 
@@ -252,7 +252,8 @@ Detalles que no deben cambiarse a la ligera:
 Dokploy corre en el mismo VPS y despliega **cada proyecto como su propia imagen de contenedor**.
 
 - **Backend**: se despliega desde `hyromy/noname-backend`.
-- **Frontend**: pendiente de `Dockerfile` e imagen propia.
+- **Frontend**: `frontend/Dockerfile` construye la SPA y la sirve con `serve` en el puerto `3000`; la
+  publicación de su imagen en `docker.yml` sigue pendiente.
 - **El CD no está definido todavía.** No existe workflow de deploy y no se va a añadir por ahora; el
   despliegue lo gobierna Dokploy.
 - **Carrera conocida**: si Dokploy redespliega al instante del push, puede tomar la imagen **anterior**
