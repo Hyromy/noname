@@ -1,0 +1,55 @@
+x-backend: &backend
+  build: ./backend
+  image: backend:local
+  environment:
+    DEBUG: "False"
+    SECRET_KEY: ${SECRET_KEY:-this-secret-key-isnt-secure-so-be-careful-because-this-is-a-fallback}
+    ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    DB_NAME: ${DB_NAME:-backend}
+    DB_USER: ${DB_USER:-backend}
+    DB_PASS: ${DB_PASS:-backend}
+    DB_HOST: db
+    DB_PORT: "5432"
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-backend}
+      POSTGRES_USER: ${DB_USER:-backend}
+      POSTGRES_PASSWORD: ${DB_PASS:-backend}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    <<: *backend
+    ports:
+      - "4000:4000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+
+    image: frontend:local
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -1,0 +1,12 @@
+{
+    "cSpell.words": [
+        "dateutil",
+        "Dokploy",
+        "healthcheck",
+        "pyproject",
+        "pytest",
+        "relativedelta",
+        "staticfiles"
+    ],
+    "oxc.path.oxfmt": "./frontend/node_modules/.bin/oxfmt"
+}
