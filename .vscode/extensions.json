@@ -2,6 +2,7 @@
     "recommendations": [
         "streetsidesoftware.code-spell-checker",
         "charliermarsh.ruff",
+        "oxc.oxc-vscode",
         "ms-python.python"
     ]
 }
